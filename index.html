@@ -1,0 +1,160 @@
+<!--
+  Atari 2600 Evolution - Ultimate Emulator
+  
+  This source is coded and copyright by LordDog 02/2026.
+  The source can be freely used, provided that the credits are given.
+-->
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atari 2600 Evolution - Ultimate Emulator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <h1>ATARI<span>2600</span></h1>
+                <p data-i18n="subtitle">EVOLUTION</p>
+            </div>
+            <div class="status-panel">
+                <div class="status-item" id="cpu-load">CPU: 0%</div>
+                <div class="status-item" id="fps-display">60 FPS</div>
+                <select id="lang-selector" class="styled-select" style="margin-left: 10px; width: auto;">
+                    <option value="en" selected>EN</option>
+                    <option value="de">DE</option>
+                </select>
+            </div>
+        </header>
+
+        <main>
+            <div class="emulator-core">
+                <div class="screen-container">
+                    <canvas id="atari-screen" width="160" height="220"></canvas>
+                    <div class="scanlines"></div>
+                    <div class="crt-glow"></div>
+                </div>
+
+                <div class="controls-overlay" id="drop-zone">
+                    <div class="drop-message" data-i18n="drop-message">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+                        </svg>
+                        <p>Drop ROM file here or click</p>
+                    </div>
+                    <input type="file" id="rom-upload" accept=".bin,.a26" hidden>
+                </div>
+            </div>
+
+            <aside class="sidebar">
+                <section class="panel game-selection">
+                    <h3 data-i18n="game-menu">GAME LOAD MENU</h3>
+                    <select id="game-selector" class="styled-select">
+                        <option value="" data-i18n="select-game">-- Select Game... --</option>
+                        <option value="Roms/Battlezone (USA).a26">Battlezone</option>
+                        <option value="Roms/Decathlon.bin">Decathlon</option>
+                        <option value="Roms/Donkey Kong (USA).a26">Donkey Kong</option>
+                        <option value="Roms/E.T. - The Extra-Terrestrial (USA).a26">E.T. - The Extra-Terrestrial
+                        </option>
+                        <option value="Roms/Jungle Hunt (USA).a26">Jungle Hunt</option>
+                        <option value="Roms/Looping.BIN">Looping</option>
+                        <option value="Roms/Moon Patrol (USA).a26">Moon Patrol</option>
+                        <option value="Roms/Ms. Pac-Man (USA).a26">Ms. Pac-Man</option>
+                        <option value="Roms/Pitfall II - Lost Caverns (USA).a26">Pitfall II - Lost Caverns</option>
+                        <option value="Roms/Pitfall! - Pitfall Harry's Jungle Adventure (USA).a26">Pitfall! (Activision)
+                        </option>
+                        <option value="Roms/Rampage! (USA).a26">Rampage!</option>
+                        <option value="Roms/River Raid (USA).a26">River Raid</option>
+                        <option value="Roms/Star Wars - The Empire Strikes Back (USA).a26">Star Wars - The Empire
+                            Strikes Back</option>
+                        <option value="Roms/Vanguard (USA).a26">Vanguard</option>
+                        <option value="Roms/Video Pinball - Arcade Pinball (USA).a26">Video Pinball</option>
+                        <option value="Roms/Zaxxon (USA).a26">Zaxxon</option>
+                    </select>
+                </section>
+
+                <section class="panel console-switches">
+                    <h3 data-i18n="sys-switches">SYSTEM SWITCHES</h3>
+                    <div class="switch-grid">
+                        <button id="btn-reset" class="btn-console">RESET</button>
+                        <button id="btn-select" class="btn-console">SELECT</button>
+                        <div class="toggle-group">
+                            <label data-i18n="label-color">BW / COLOR</label>
+                            <input type="checkbox" id="sw-color" checked>
+                        </div>
+                        <div class="toggle-group">
+                            <label data-i18n="label-diff-p0">DIFFICULTY P0</label>
+                            <input type="checkbox" id="sw-diff-p0">
+                        </div>
+                        <div class="toggle-group" style="grid-column: span 2;">
+                            <label data-i18n="label-zoom">ZOOM</label>
+                            <input type="range" id="zoom-slider" min="0.5" max="5.5" step="0.25" value="1"
+                                style="width: 100%;">
+                        </div>
+                        <div class="toggle-group" style="grid-column: span 2;">
+                            <label data-i18n="label-scanlines">CRT SCANLINES</label>
+                            <input type="checkbox" id="sw-scanlines" checked>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel save-states">
+                    <h3 data-i18n="sys-saves">SAVE STATES</h3>
+                    <div class="state-slots">
+                        <div class="state-slot" data-slot="1">
+                            <div class="slot-preview">1</div>
+                            <div class="slot-actions">
+                                <button class="btn-save" title="Speichern">S</button>
+                                <button class="btn-load" title="Laden">L</button>
+                            </div>
+                        </div>
+                        <div class="state-slot" data-slot="2">
+                            <div class="slot-preview">2</div>
+                            <div class="slot-actions">
+                                <button class="btn-save">S</button>
+                                <button class="btn-load">L</button>
+                            </div>
+                        </div>
+                        <div class="state-slot" data-slot="3">
+                            <div class="slot-preview">3</div>
+                            <div class="slot-actions">
+                                <button class="btn-save">S</button>
+                                <button class="btn-load">L</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel controls-info">
+                    <h3 data-i18n="sys-controls">CONTROLS</h3>
+                    <ul>
+                        <li data-i18n="ctrl-joy"><span>Arrows / WASD</span> Joystick</li>
+                        <li data-i18n="ctrl-fire"><span>Space / Ctrl</span> Fire</li>
+                        <li data-i18n="ctrl-paddle"><span>Mouse</span> Paddle</li>
+                    </ul>
+                </section>
+            </aside>
+        </main>
+
+        <footer>
+            <div class="game-info" id="current-game" data-i18n="no-game">No game loaded</div>
+            <div class="volume-control">
+                <span>VOL</span>
+                <input type="range" id="vol-slider" min="0" max="100" value="50">
+            </div>
+        </footer>
+    </div>
+
+    <script type="module" src="js/main.js?v=2"></script>
+</body>
+
+</html>
